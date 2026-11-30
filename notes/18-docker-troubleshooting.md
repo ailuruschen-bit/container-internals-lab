@@ -1,6 +1,6 @@
-# Docker Troubleshooting in Practice
+# Docker Troubleshooting: Five Common Symptoms and How to Investigate Them
 
-**English** | [中文](zh/18-docker-troubleshooting-container-exits-immediately.md) | [日本語](ja/18-docker-troubleshooting-container-exits-immediately.md)
+**English** | [中文](zh/18-docker-troubleshooting.md) | [日本語](ja/18-docker-troubleshooting.md)
 
 When a container fails, I first use `ps` to confirm whether it is still running, then check the logs and `inspect`. These cases all start the same way; what I check next depends on the symptom in front of me.
 

@@ -1,6 +1,6 @@
-# Docker 故障排查实操
+# Docker 故障排查：五种常见症状的排查路径
 
-[English](../18-docker-troubleshooting-container-exits-immediately.md) | **中文** | [日本語](../ja/18-docker-troubleshooting-container-exits-immediately.md)
+[English](../18-docker-troubleshooting.md) | **中文** | [日本語](../ja/18-docker-troubleshooting.md)
 
 遇到容器故障，我先用 `ps` 确认容器是否还在运行，再看日志和 `inspect`。这几个实验的起点相同，接下来查什么取决于眼前的症状。
 

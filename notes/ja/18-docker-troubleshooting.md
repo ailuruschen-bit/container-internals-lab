@@ -1,6 +1,6 @@
-# Docker のトラブルシューティング実践
+# Docker のトラブルシューティング：よくある 5 つの症状と調べ方
 
-[English](../18-docker-troubleshooting-container-exits-immediately.md) | [中文](../zh/18-docker-troubleshooting-container-exits-immediately.md) | **日本語**
+[English](../18-docker-troubleshooting.md) | [中文](../zh/18-docker-troubleshooting.md) | **日本語**
 
 コンテナで障害が起きたら、まず `ps` で稼働状態を確認し、ログと `inspect` を見る。ここまではどのケースでも同じで、その先は症状に合わせて調べる。
 
