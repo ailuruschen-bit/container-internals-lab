@@ -26,6 +26,7 @@
 - 16. [Docker Compose 配置实操：从 `.env` 到 Secrets](notes/zh/16-docker-compose-env-and-secrets.md)
 - 17. [Docker Compose 状态观察、重启与资源限制](notes/zh/17-docker-compose-state-and-resource-limits.md)
 - 18. [Docker 故障排查：五种常见症状的排查路径](notes/zh/18-docker-troubleshooting.md)
+- 19. [番外：我对 GitHub Actions 的理解](notes/zh/19-github-actions-basics.md)
 
 英文和日文译文会随笔记逐步补充。
 
