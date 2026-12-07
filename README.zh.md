@@ -27,6 +27,7 @@
 - 17. [Docker Compose 状态观察、重启与资源限制](notes/zh/17-docker-compose-state-and-resource-limits.md)
 - 18. [Docker 故障排查：五种常见症状的排查路径](notes/zh/18-docker-troubleshooting.md)
 - 19. [番外：我对 GitHub Actions 的理解](notes/zh/19-github-actions-basics.md)
+- 20. [单机 CI/CD 实操：从 PR 到 Compose 部署](notes/zh/20-single-host-cicd.md)
 
 英文和日文译文会随笔记逐步补充。
 

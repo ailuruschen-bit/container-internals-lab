@@ -1,0 +1,72 @@
+# Copy to .github/workflows/single-host.yml to enable this workflow.
+name: Single-host CI and image publish
+
+on:
+  pull_request:
+    branches: [deploy]
+  push:
+    branches: [deploy]
+
+permissions:
+  contents: read
+
+env:
+  BUILD_CONTEXT: labs/docker-image-lab/04-java/springboot
+  DEPLOY_COMPOSE: labs/docker-image-lab/06-single-host-cicd/compose.yaml
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      APP_IMAGE: spring-lab:ci
+      APP_PORT: "18081"
+      DB_NAME: labdb
+      DB_USER: labuser
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare CI database credentials
+        id: db-config
+        run: |
+          password_file="$RUNNER_TEMP/db-password"
+          printf '%s' "$(openssl rand -hex 24)" > "$password_file"
+          chmod 644 "$password_file"
+          printf 'DB_PASSWORD_FILE=%s\n' "$password_file" >> "$GITHUB_ENV"
+      - name: Build the app image
+        run: docker build -t "$APP_IMAGE" "$BUILD_CONTEXT"
+      - name: Start the app and database
+        run: docker compose -p spring-ci -f "$DEPLOY_COMPOSE" up -d --wait --wait-timeout 90
+      - name: Verify the database-backed HTTP endpoint
+        run: |
+          url="http://127.0.0.1:$APP_PORT/messages"
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 --max-time 3 "$url" >/dev/null
+          test "$(curl -fsS --max-time 5 -X POST "$url?text=ci-smoke-test")" = 'Message saved!'
+          curl -fsS --max-time 5 "$url" | jq -e 'any(.[]; .content == "ci-smoke-test")'
+      - name: Show logs on failure
+        if: failure() && steps.db-config.outcome == 'success'
+        run: docker compose -p spring-ci -f "$DEPLOY_COMPOSE" logs --tail=100
+      - name: Remove CI containers and data
+        if: always() && steps.db-config.outcome == 'success'
+        run: docker compose -p spring-ci -f "$DEPLOY_COMPOSE" down -v
+
+  publish:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and push to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          docker build --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" -t "$image" "$BUILD_CONTEXT"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          docker image inspect --format '{{index .RepoDigests 0}}' "$image" | tee -a "$GITHUB_STEP_SUMMARY"
